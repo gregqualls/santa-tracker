@@ -119,27 +119,28 @@
 
   function pictures(names, t, size) { names.forEach((n, i) => A.picture(g, n, MID[i], 275, size || 1.02, t + i * 0.7)); }
   function starry() { g.drawImage(A.sky(), -20, -15); }
-  const hello = (list) => list.map((l) => l.map((w, i) => [w, l.length > 2 ? 36 : 40, i === 0 ? A.RED : A.INK]));
+  // A sentence always reads straight across the window: one line, one colour.
+  const across = (a, b, c) => signs([a, b, c].map((w) => [[w, 42, A.RED]]), 445, 100);
 
   const SCENES = {
     map: mapScene,
     fly: flyScene,
-    treats(t) { starry(); pictures(['stocking', 'pie', 'carrot'], t); signs(hello([['HANG UP', 'STOCKINGS'], ['LEAVE A', 'MINCE PIE'], ['AND A', 'CARROT']]), 425, 135); },
+    treats(t) { starry(); pictures(['stocking', 'pie', 'carrot'], t); across('STOCKING?', 'MINCE PIE?', 'CARROT?'); },
     bedsoon(t) {
       backdrop(true); A.moon(g, MID[1], 135, 68, true, t); words(['BED BY', up(hour(settings.bedtime)), 'TONIGHT!'], 330, 74, A.GOLD);
-      signs(hello([['SANTA', 'ONLY'], ['STOPS IF', 'YOU ARE'], ['FAST', 'ASLEEP!']]), 425, 135);
+      across('SANTA ONLY', 'STOPS IF', 'YOU SLEEP!');
     },
     bed(t) {
       backdrop(false); A.moon(g, MID[1], 135, 68, true, t); words(['TIME', 'FOR', 'BED!'], 325, 96, A.GOLD);
-      signs(hello([['SANTA', 'ONLY'], ['STOPS IF', 'YOU ARE'], ['FAST', 'ASLEEP!']]), 425, 135);
+      across('SANTA ONLY', 'STOPS IF', 'YOU SLEEP!');
     },
     asleep(t) {
       backdrop(false); A.moon(g, MID[1], 135, 68, true, t); words(['ARE', 'YOU', 'ASLEEP?'], 325, 90);
-      signs(hello([['SANTA', 'COMES'], ['BETWEEN', hour(settings.windowStart) + ' AND ' + hour(settings.windowEnd)], ['NO', 'PEEKING!']]), 425, 135);
+      across('SANTA COMES', 'BETWEEN', hour(settings.windowStart) + ' AND ' + hour(settings.windowEnd));
     },
     close(t) {
       backdrop(false); A.drawTeam(g, 3, W + 200 - (t % 11) * 110, 150 + Math.sin(t * 2) * 10, 300, -1, t, 0);
-      words(['SANTA', 'IS', 'CLOSE!'], 325, 90, A.GOLD); signs(hello([['QUICK!', 'QUICK!'], ['CLOSE', 'YOUR EYES'], ['GO TO', 'SLEEP!']]), 425, 135);
+      words(['SANTA', 'IS', 'CLOSE!'], 325, 90, A.GOLD); across('QUICK!', 'CLOSE', 'YOUR EYES!');
     },
     here(t) {
       backdrop(false); A.moon(g, 100, 90, 44, false, t);
@@ -148,13 +149,13 @@
       if (land === 1) for (let i = 0; i < 12; i++) { const p = (t * 0.22 + i / 12) % 1; A.present(g, 40 + i * 67, 250 + p * 270, 1.05, ['#ff5a5a', '#36b36b', '#4aa3ff', '#ff7fb0'][i % 4], A.GOLD, Math.sin(t * 2 + i) * 0.5); }
       words(['SANTA', 'IS', 'HERE!'], 365, 96, A.GOLD); signs([[[up(settings.town), 36, A.RED]], [['SHHH!', 48, A.RED]], [['NO PEEKING', 32, A.RED]]], 455, 90);
     },
-    shh(t) { backdrop(false); A.moon(g, MID[1], 135, 68, true, t); words(['SHHH!', 'STAY', 'ASLEEP'], 325, 88); signs(hello([['SANTA'], ['IS ON'], ['THE ROOF']]), 440, 100); },
-    been(t) { backdrop(false); A.picture(g, 'tree', MID[1], 150, 1.05, t); A.picture(g, 'presents', MID[0], 170, 0.95, t); A.picture(g, 'presents', MID[2], 170, 0.95, t + 1); words(['SANTA', 'HAS', 'BEEN!'], 335, 94, A.GOLD); signs(hello([['THANK YOU'], [up(settings.town)], ['HO HO HO!']]), 440, 100); },
-    back(t) { backdrop(false); A.moon(g, MID[1], 135, 68, true, t); words(['BACK', 'TO', 'SLEEP!'], 325, 94); signs(hello([['NO'], ['PRESENTS'], ['TILL MORNING']]), 440, 100); },
-    merry(t) { starry(); A.picture(g, 'tree', MID[0], 180, 1.1, t); A.picture(g, settings.skyline === 'manchester' ? 'bee' : 'elf', MID[1], 190, 1.1, t); A.picture(g, 'presents', MID[2], 180, 1.1, t); words(['HAPPY', 'CHRISTMAS', up(settings.town)], 370, 78, A.GOLD); signs(hello([['HO'], ['HO'], ['HO!']]), 455, 90); },
-    thanks(t) { starry(); pictures(['pie', 'carrot', 'presents'], t); signs(hello([['YUMMY', 'PIE!'], ['THANK YOU', 'FROM'], ['SANTA AND', 'RUDOLPH']]), 425, 135); },
-    sleeps(t) { backdrop(true); A.drawTeam(g, 3, -250 + (t % 14) * 100, 110, 380, 1, t, 0); words([String(m.sleeps), m.sleeps === 1 ? 'SLEEP' : 'SLEEPS', 'TO GO!'], 310, 110, A.GOLD); signs(hello([['SANTA'], ['IS COMING'], ['TO TOWN']]), 440, 100); },
-    workshop(t) { starry(); pictures(['elf', 'elf', 'elf'], t); signs(hello([['THE ELVES', 'ARE BUSY'], ['MAKING', 'PRESENTS'], ['JUST', 'FOR YOU']]), 425, 135); },
+    shh(t) { backdrop(false); A.moon(g, MID[1], 135, 68, true, t); words(['SHHH!', 'STAY', 'ASLEEP'], 325, 88); across('SANTA', 'IS ON', 'THE ROOF'); },
+    been(t) { backdrop(false); A.picture(g, 'tree', MID[1], 150, 1.05, t); A.picture(g, 'presents', MID[0], 170, 0.95, t); A.picture(g, 'presents', MID[2], 170, 0.95, t + 1); words(['SANTA', 'HAS', 'BEEN!'], 335, 94, A.GOLD); across('THANK YOU', up(settings.town), 'HO HO HO!'); },
+    back(t) { backdrop(false); A.moon(g, MID[1], 135, 68, true, t); words(['BACK', 'TO', 'SLEEP!'], 325, 94); across('NO', 'PRESENTS', 'TILL MORNING'); },
+    merry(t) { starry(); A.picture(g, 'tree', MID[0], 180, 1.1, t); A.picture(g, settings.skyline === 'manchester' ? 'bee' : 'elf', MID[1], 190, 1.1, t); A.picture(g, 'presents', MID[2], 180, 1.1, t); words(['HAPPY', 'CHRISTMAS', up(settings.town)], 370, 78, A.GOLD); across('HO', 'HO', 'HO!'); },
+    thanks(t) { starry(); pictures(['pie', 'carrot', 'presents'], t); across('THANK YOU', 'LOVE FROM', 'SANTA'); },
+    sleeps(t) { backdrop(true); A.drawTeam(g, 3, -250 + (t % 14) * 100, 110, 380, 1, t, 0); words([String(m.sleeps), m.sleeps === 1 ? 'SLEEP' : 'SLEEPS', 'TO GO!'], 310, 110, A.GOLD); across('SANTA', 'IS COMING', 'TO TOWN'); },
+    workshop(t) { starry(); pictures(['elf', 'elf', 'elf'], t); across('THE ELVES', 'ARE MAKING', 'PRESENTS'); },
   };
 
   // ---- Snow over everything ----
