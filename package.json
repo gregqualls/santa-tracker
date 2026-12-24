@@ -1,0 +1,8 @@
+{
+  "name": "santa-tracker",
+  "version": "1.0.0",
+  "description": "A bright, ad-free Santa tracker for your front window. Set your own town.",
+  "license": "MIT",
+  "scripts": { "start": "node server.js", "test": "node test.js" },
+  "engines": { "node": ">=16" }
+}

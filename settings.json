@@ -1,0 +1,19 @@
+{
+  "town": "Manchester",
+  "country": "United Kingdom",
+  "lat": 53.48,
+  "lon": -2.24,
+  "timezone": "Europe/London",
+  "bedtime": "19:00",
+  "windowStart": "00:00",
+  "windowEnd": "03:00",
+  "landing": "00:30",
+  "skyline": "manchester",
+  "mirror": false,
+  "frame": {
+    "x": 50,
+    "y": 50,
+    "w": 75,
+    "h": 100
+  }
+}

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Santa Tracker setup</title>
+<link rel="icon" href="data:,">
+<style>
+  body{margin:0 auto;max-width:560px;padding:20px 16px 60px;font:17px/1.45 system-ui,sans-serif;background:#fff6e0;color:#14234f}
+  h1{font-size:28px;margin:0 0 4px} h2{font-size:21px;margin:32px 0 4px} p{margin:4px 0 12px}
+  iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000}
+  .pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  button{font:700 17px system-ui,sans-serif;min-height:52px;border:0;border-radius:12px;background:#14234f;color:#fff;cursor:pointer}
+  button.main{background:#c21f2e;width:100%;margin-top:16px}
+  label{display:block;margin-top:12px;font-weight:600}
+  input,select{box-sizing:border-box;width:100%;margin-top:4px;padding:11px;font:17px system-ui,sans-serif;border:2px solid #14234f;border-radius:10px;background:#fff;color:#14234f}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+  #msg{min-height:26px;font-weight:700}
+</style>
+</head>
+<body>
+<h1>Santa Tracker setup</h1>
+<p>Changes show up on the projector within a few seconds.</p>
+<iframe src="/?preview" title="Preview of the window"></iframe>
+<p id="msg" role="status"></p>
+
+<h2>Line it up with your window</h2>
+<p>Move and stretch the picture until each sign sits inside its own pane.</p>
+<div class="pad">
+  <button data-k="x" data-d="-1">← Left</button><button data-k="x" data-d="1">Right →</button><button data-k="y" data-d="-1">↑ Up</button><button data-k="y" data-d="1">↓ Down</button>
+  <button data-k="w" data-d="-1">Narrower</button><button data-k="w" data-d="1">Wider</button><button data-k="h" data-d="-1">Shorter</button><button data-k="h" data-d="1">Taller</button>
+</div>
+<button id="mirror" class="main">Flip left and right</button>
+
+<h2>Your town</h2>
+<form id="f">
+  <label>Copy from a big city <select id="city"><option value="">Choose a city</option></select></label>
+  <label>Town name <input name="town" maxlength="40" required></label>
+  <label>Country <input name="country" maxlength="40" required></label>
+  <div class="two">
+    <label>Latitude <input name="lat" type="number" step="any" min="-60" max="80" required></label>
+    <label>Longitude <input name="lon" type="number" step="any" min="-180" max="180" required></label>
+  </div>
+  <label>Timezone <input name="timezone" required></label>
+  <label>Skyline <select name="skyline"><option value="village">Snowy village</option><option value="manchester">Manchester</option></select></label>
+
+  <h2>Times tonight</h2>
+  <div class="two">
+    <label>Bedtime <input name="bedtime" type="time" required></label>
+    <label>Santa lands at <input name="landing" type="time" required></label>
+    <label>He could come from <input name="windowStart" type="time" required></label>
+    <label>until <input name="windowEnd" type="time" required></label>
+  </div>
+  <button class="main">Save</button>
+</form>
+<script src="route.js"></script>
+<script>
+  const f = document.getElementById('f'), msg = document.getElementById('msg'), city = document.getElementById('city');
+  const names = ['town', 'country', 'lat', 'lon', 'timezone', 'skyline', 'bedtime', 'landing', 'windowStart', 'windowEnd'];
+  let s, queue = Promise.resolve();
+  function save(change) {
+    queue = queue.then(() => fetch('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(change) }))
+      .then((r) => r.json().then((j) => { if (!r.ok) throw new Error(j.error); msg.textContent = 'Saved'; }))
+      .catch((e) => { msg.textContent = 'Not saved: ' + e.message; });
+  }
+  fetch('/api/state').then((r) => r.json()).then((d) => { s = d.settings; names.forEach((n) => { f.elements[n].value = s[n]; }); });
+  Route.CITIES.map((c, i) => [c, i]).sort((a, b) => a[0].name.localeCompare(b[0].name)).forEach(([c, i]) => city.add(new Option(c.name + ', ' + c.country, i)));
+  city.onchange = () => { const c = Route.CITIES[city.value]; if (c) { const v = { town: c.name, country: c.country, lat: c.lat, lon: c.lon, timezone: c.tz, skyline: 'village' }; Object.keys(v).forEach((k) => { f.elements[k].value = v[k]; }); } };
+  document.querySelectorAll('[data-k]').forEach((b) => { b.onclick = () => {
+    if (!s) return;
+    const k = b.dataset.k, size = k === 'w' || k === 'h';
+    s.frame[k] = Math.min(size ? 150 : 100, Math.max(size ? 10 : 0, s.frame[k] + Number(b.dataset.d))); save({ frame: s.frame });
+  }; });
+  document.getElementById('mirror').onclick = () => { if (s) { s.mirror = !s.mirror; save({ mirror: s.mirror }); } };
+  f.onsubmit = (e) => { e.preventDefault(); const v = {}; names.forEach((n) => { v[n] = f.elements[n].value; }); save(v); };
+</script>
+</body>
+</html>
